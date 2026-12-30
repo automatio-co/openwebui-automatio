@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest httpx pydantic ruff
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+  open-webui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - run: pip install uv && uv pip install --system --torch-backend cpu open-webui==0.14.3
+      - run: python tests/load_in_open_webui.py
+        env:
+          WEBUI_SECRET_KEY: only-for-this-test
+          DATA_DIR: ${{ runner.temp }}/open-webui
