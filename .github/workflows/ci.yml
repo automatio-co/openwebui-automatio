@@ -27,5 +27,7 @@ jobs:
       - run: pip install uv && uv pip install --system --torch-backend cpu open-webui==0.14.3
       - run: mkdir -p "$DATA_DIR" && python tests/load_in_open_webui.py
         env:
+          # What the package's own start command sets, so that it finds its files.
+          FROM_INIT_PY: "true"
           WEBUI_SECRET_KEY: only-for-this-test
           DATA_DIR: ${{ runner.temp }}/open-webui
